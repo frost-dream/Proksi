@@ -1,0 +1,3 @@
+xray/xray.exe
+xray/config.json
+xray/storage.pkl

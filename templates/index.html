@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proksi</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Monaco', 'Courier New', monospace;
+      background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+      color: #e0e0e0;
+      overflow: hidden;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: #0a0e27;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(90deg, rgba(20, 30, 60, 0.8) 0%, rgba(25, 50, 100, 0.6) 100%);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(100, 200, 255, 0.1);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ff4444;
+      animation: pulse-red 2s infinite;
+    }
+
+    .status-dot.connected {
+      background-color: #00ff88;
+      animation: pulse-green 2s infinite;
+    }
+
+    @keyframes pulse-red {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(255, 68, 68, 0.5); }
+      50% { opacity: 0.6; }
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(0, 255, 136, 0.5); }
+      50% { opacity: 0.6; }
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(100, 200, 255, 0.2);
+      background: rgba(20, 50, 100, 0.3);
+      color: #00d4ff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: rgba(20, 50, 100, 0.6);
+      border-color: rgba(100, 200, 255, 0.4);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      gap: 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, rgba(15, 20, 40, 0.9) 0%, rgba(10, 15, 30, 0.95) 100%);
+      border-right: 1px solid rgba(100, 200, 255, 0.1);
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      border-left: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #a0a0a0;
+    }
+
+    .nav-item:hover {
+      background: rgba(100, 200, 255, 0.08);
+      color: #00d4ff;
+    }
+
+    .nav-item.active {
+      background: rgba(0, 212, 255, 0.15);
+      color: #00d4ff;
+      border-left-color: #00d4ff;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* MAIN PANEL */
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(100, 200, 255, 0.1);
+      background: rgba(20, 30, 50, 0.4);
+    }
+
+    .panel-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #00d4ff;
+      margin-bottom: 8px;
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* CARDS */
+    .card {
+      background: linear-gradient(135deg, rgba(25, 45, 85, 0.4) 0%, rgba(20, 35, 65, 0.3) 100%);
+      border: 1px solid rgba(100, 200, 255, 0.15);
+      border-radius: 12px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(100, 200, 255, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 212, 255, 0.08);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #00d4ff;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* CONNECTION CARD */
+    .connection-card {
+      background: linear-gradient(135deg, rgba(0, 100, 200, 0.2) 0%, rgba(0, 50, 150, 0.15) 100%);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(100, 200, 255, 0.1);
+    }
+
+    .status-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ff4444;
+    }
+
+    .status-text.connected {
+      color: #00ff88;
+    }
+
+    .toggle-btn {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      border: none;
+      border-radius: 6px;
+      color: #0a0e27;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+
+    .toggle-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .toggle-btn.disconnected {
+      background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+    }
+
+    .connection-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .info-item {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px;
+      border-radius: 6px;
+      border-left: 2px solid #00d4ff;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      color: #00d4ff;
+      font-weight: 600;
+      font-family: 'Monaco', monospace;
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(100, 200, 255, 0.1);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00ff88;
+      font-family: 'Monaco', monospace;
+    }
+
+    /* SERVER LIST */
+    .server-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .server-item {
+      background: linear-gradient(135deg, rgba(25, 45, 85, 0.5) 0%, rgba(20, 35, 65, 0.4) 100%);
+      border: 1px solid rgba(100, 200, 255, 0.15);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .server-item:hover {
+      border-color: rgba(0, 212, 255, 0.4);
+      background: linear-gradient(135deg, rgba(35, 65, 120, 0.6) 0%, rgba(30, 50, 90, 0.5) 100%);
+      box-shadow: 0 6px 20px rgba(0, 212, 255, 0.1);
+    }
+
+    .server-item.active {
+      border-color: #00d4ff;
+      background: linear-gradient(135deg, rgba(0, 100, 200, 0.3) 0%, rgba(0, 50, 150, 0.2) 100%);
+      box-shadow: 0 6px 24px rgba(0, 212, 255, 0.15);
+    }
+
+    .server-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .server-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e0e0e0;
+    }
+
+    .server-details {
+      font-size: 12px;
+      color: #888;
+      display: flex;
+      gap: 16px;
+    }
+
+    .server-ping {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ping-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #00ff88;
+    }
+
+    .ping-dot.slow {
+      background-color: #ffaa00;
+    }
+
+    .ping-dot.dead {
+      background-color: #ff4444;
+    }
+
+    /* SETTINGS */
+    .settings-group {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(100, 200, 255, 0.1);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setting-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-name {
+      font-size: 14px;
+      color: #e0e0e0;
+      font-weight: 500;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .toggle-switch {
+      width: 50px;
+      height: 28px;
+      background: rgba(100, 100, 100, 0.3);
+      border: 1px solid rgba(100, 200, 255, 0.2);
+      border-radius: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-switch.active {
+      background: rgba(0, 212, 255, 0.3);
+      border-color: #00d4ff;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      background: #888;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-switch.active::after {
+      left: 24px;
+      background: #00d4ff;
+    }
+
+    /* CHARTS */
+    .chart-container {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(100, 200, 255, 0.1);
+      border-radius: 8px;
+      padding: 16px;
+      height: 240px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    .chart-bar {
+      flex: 1;
+      background: linear-gradient(180deg, #00ff88 0%, #00d4ff 100%);
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .chart-bar:hover {
+      opacity: 0.8;
+    }
+
+    /* SCROLLBAR */
+    .sidebar::-webkit-scrollbar,
+    .panel-content::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .sidebar::-webkit-scrollbar-track,
+    .panel-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb,
+    .panel-content::-webkit-scrollbar-thumb {
+      background: rgba(0, 212, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover,
+    .panel-content::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 212, 255, 0.4);
+    }
+
+    /* ANIMATIONS */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      animation: slideIn 0.5s ease forwards;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+    .card:nth-child(4) { animation-delay: 0.3s; }
+
+    /* MODALS */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, rgba(25, 45, 85, 0.95) 0%, rgba(20, 35, 65, 0.9) 100%);
+      border: 1px solid rgba(100, 200, 255, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #00d4ff;
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(100, 200, 255, 0.2);
+      border-radius: 6px;
+      padding: 12px;
+      color: #e0e0e0;
+      font-size: 14px;
+      margin-bottom: 12px;
+      font-family: 'Monaco', monospace;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #00d4ff;
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.2);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      color: #0a0e27;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(100, 100, 100, 0.2);
+      color: #00d4ff;
+      border: 1px solid rgba(100, 200, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(100, 100, 100, 0.3);
+    }
+
+    /* NOTIFICATIONS */
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 100, 200, 0.15) 100%);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 8px;
+      padding: 16px;
+      color: #00d4ff;
+      font-size: 14px;
+      animation: slideInUp 0.3s ease;
+      max-width: 300px;
+      z-index: 999;
+    }
+
+    @keyframes slideInUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper"><!-- HEADER -->
+   <header>
+    <div class="header-left">
+     <div class="logo">
+      ⚡ ProxyVault
+     </div>
+     <div class="header-status">
+      <div class="status-dot"></div><span>Disconnected</span>
+     </div>
+    </div>
+    <div class="header-controls"><button class="icon-btn" onclick="toggleSettings()">⚙️</button> <button class="icon-btn" onclick="showAbout()">ⓘ</button>
+    </div>
+   </header><!-- MAIN CONTENT -->
+   <div class="main-content"><!-- SIDEBAR -->
+    <aside class="sidebar">
+     <div class="nav-item active" onclick="switchPanel('dashboard')"><span class="nav-icon">📊</span> <span>Dashboard</span>
+     </div>
+     <div class="nav-item" onclick="switchPanel('servers')"><span class="nav-icon">🌐</span> <span>Servers</span>
+     </div>
+     <div class="nav-item" onclick="switchPanel('connections')"><span class="nav-icon">🔗</span> <span>Connections</span>
+     </div>
+     <div class="nav-item" onclick="switchPanel('routing')"><span class="nav-icon">🛣️</span> <span>Routing</span>
+     </div>
+     <div class="nav-item" onclick="switchPanel('statistics')"><span class="nav-icon">📈</span> <span>Statistics</span>
+     </div>
+     <div class="nav-item" onclick="switchPanel('settings')"><span class="nav-icon">⚙️</span> <span>Settings</span>
+     </div>
+    </aside><!-- MAIN PANEL -->
+    <div class="main-panel"><!-- DASHBOARD PANEL -->
+     <div id="dashboard-panel" class="panel">
+      <div class="panel-header">
+       <div class="panel-title">
+        Dashboard
+       </div>
+       <div class="panel-subtitle">
+        Connection status and quick statistics
+       </div>
+      </div>
+      <div class="panel-content">
+       <div class="connection-card card">
+        <div class="connection-status">
+         <div>
+          <div class="status-text" id="statusText">
+           Disconnected
+          </div>
+         </div><button class="toggle-btn disconnected" onclick="toggleConnection()">Connect</button>
+        </div>
+        <div class="connection-info">
+         <div class="info-item">
+          <div class="info-label">
+           Current Server
+          </div>
+          <div class="info-value" id="currentServer">
+           None
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-label">
+           Protocol
+          </div>
+          <div class="info-value">
+           VMess
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-label">
+           Latency
+          </div>
+          <div class="info-value" id="latency">
+           -- ms
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-label">
+            Uptime
+          </div>
+          <div class="info-value" id="uptime">
+            00:00:00
+          </div>
+          <button class="btn btn-secondary" style="margin-top:8px; font-size:11px;" onclick="resetUptime()">
+            Reset
+          </button>
+        </div>
+        </div>
+       </div>
+       <div class="card">
+        <div class="card-title">
+         Statistics
+        </div>
+        <div class="stats-grid">
+         <div class="stat-box">
+          <div class="stat-label">
+           Download
+          </div>
+          <div class="stat-value" id="downloadSpeed">
+           0 B/s
+          </div>
+         </div>
+         <div class="stat-box">
+          <div class="stat-label">
+           Upload
+          </div>
+          <div class="stat-value" id="uploadSpeed">
+           0 B/s
+          </div>
+         </div>
+         <div class="stat-box">
+          <div class="stat-label">
+            Total Down
+          </div>
+          <div class="stat-value" id="totalDown">
+            0 MB
+          </div>
+          <button class="btn btn-secondary" style="margin-top:10px; font-size:12px;" onclick="resetTotalDown()">
+            Reset
+          </button>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">
+            Total Up
+          </div>
+          <div class="stat-value" id="totalUp">
+            0 MB
+          </div>
+          <button class="btn btn-secondary" style="margin-top:10px; font-size:12px;" onclick="resetTotalUp()">
+            Reset
+          </button>
+        </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- SERVERS PANEL -->
+     <div id="servers-panel" class="panel" style="display: none;">
+      <div class="panel-header">
+       <div class="panel-title">
+        Servers
+       </div>
+       <div class="panel-subtitle">
+        Manage and select proxy servers
+       </div>
+      </div>
+      <div class="panel-content">
+       <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+         <div class="card-title">
+          Available Servers
+         </div><button class="toggle-btn" style="padding: 8px 16px; font-size: 12px;" onclick="showAddServer()">+ Add Server</button>
+         <button class="toggle-btn" style="padding: 8px 16px; font-size: 12px;" onclick="importFromClipboard()">
+            📋 Import
+          </button>
+         <button class="toggle-btn" style="padding: 8px 16px; font-size: 12px;" onclick="scanQRCode()">
+          📷 Scan QR
+        </button>
+        </div>
+        <div class="server-list" id="serverList">
+        </div>
+       </div>
+      </div>
+     </div><!-- CONNECTIONS PANEL -->
+     <div id="connections-panel" class="panel" style="display: none;">
+      <div class="panel-header">
+       <div class="panel-title">
+        Active Connections
+       </div>
+       <div class="panel-subtitle">
+        Monitor and manage proxy connections
+       </div>
+      </div>
+      <div class="panel-content">
+       <div class="card">
+        <div class="card-title">
+         Connection Details
+        </div>
+        <div class="connection-info" style="grid-template-columns: 1fr;">
+         <div class="info-item">
+          <div class="info-label">
+           Proxy Address
+          </div>
+          <div class="info-value" style="font-size: 12px;">
+           185.220.101.45:10808
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-label">
+           Encrypted
+          </div>
+          <div class="info-value">
+           Yes (TLS 1.3)
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-label">
+           Connections
+          </div>
+          <div class="info-value">
+           12 Active
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-label">
+           Session ID
+          </div>
+          <div class="info-value" style="font-size: 12px;">
+           a7f9c3e2d1b6f4e9...
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="card">
+        <div class="card-title">
+         Live Connections
+        </div>
+        <div class="server-list">
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🌐 youtube.com
+           </div>
+           <div class="server-details"><span>Port: 443 (HTTPS)</span> <span>Status: Established</span>
+           </div>
+          </div>
+          <div class="server-ping"><span class="ping-dot"></span> <span>1.2 MB/s</span>
+          </div>
+         </div>
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🌐 github.com
+           </div>
+           <div class="server-details"><span>Port: 443 (HTTPS)</span> <span>Status: Established</span>
+           </div>
+          </div>
+          <div class="server-ping"><span class="ping-dot"></span> <span>0.3 MB/s</span>
+          </div>
+         </div>
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🌐 api.example.com
+           </div>
+           <div class="server-details"><span>Port: 443 (HTTPS)</span> <span>Status: Idle</span>
+           </div>
+          </div>
+          <div class="server-ping"><span class="ping-dot slow"></span> <span>0.1 MB/s</span>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- ROUTING PANEL -->
+     <div id="routing-panel" class="panel" style="display: none;">
+      <div class="panel-header">
+       <div class="panel-title">
+        Routing Rules
+       </div>
+       <div class="panel-subtitle">
+        Configure traffic routing policies
+       </div>
+      </div>
+      <div class="panel-content">
+       <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+         <div class="card-title">
+          Active Rules
+         </div><button class="toggle-btn" style="padding: 8px 16px; font-size: 12px;" onclick="showAddRule()">+ Add Rule</button>
+        </div>
+        <div class="server-list">
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🎯 Direct Connection
+           </div>
+           <div class="server-details"><span>Domains: *.local, localhost</span>
+           </div>
+          </div>
+          <div style="color: #00ff88; font-size: 12px;">
+           Enabled
+          </div>
+         </div>
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🛡️ Block Ads
+           </div>
+           <div class="server-details"><span>Domains: ad.*.*, tracker.*</span>
+           </div>
+          </div>
+          <div style="color: #00ff88; font-size: 12px;">
+           Enabled
+          </div>
+         </div>
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🌍 Proxy All
+           </div>
+           <div class="server-details"><span>Domains: * (All other traffic)</span>
+           </div>
+          </div>
+          <div style="color: #00ff88; font-size: 12px;">
+           Enabled
+          </div>
+         </div>
+         <div class="server-item">
+          <div class="server-info">
+           <div class="server-name">
+            🔴 Blocked Sites
+           </div>
+           <div class="server-details"><span>Domains: malware.*, phishing.*</span>
+           </div>
+          </div>
+          <div style="color: #00ff88; font-size: 12px;">
+           Enabled
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- STATISTICS PANEL -->
+     <div id="statistics-panel" class="panel" style="display: none;">
+      <div class="panel-header">
+       <div class="panel-title">
+        Statistics
+       </div>
+       <div class="panel-subtitle">
+        Detailed traffic and performance metrics
+       </div>
+      </div>
+      <div class="panel-content">
+       <div class="card">
+        <div class="card-title">
+         Download Speed (Last 60s)
+        </div>
+        <div class="chart-container" id="downloadChart">
+         <div class="chart-bar" style="height: 30%;"></div>
+         <div class="chart-bar" style="height: 45%;"></div>
+         <div class="chart-bar" style="height: 35%;"></div>
+         <div class="chart-bar" style="height: 60%;"></div>
+         <div class="chart-bar" style="height: 50%;"></div>
+         <div class="chart-bar" style="height: 72%;"></div>
+         <div class="chart-bar" style="height: 55%;"></div>
+         <div class="chart-bar" style="height: 80%;"></div>
+         <div class="chart-bar" style="height: 65%;"></div>
+         <div class="chart-bar" style="height: 90%;"></div>
+        </div>
+       </div>
+       <div class="card">
+        <div class="card-title">
+         Upload Speed (Last 60s)
+        </div>
+        <div class="chart-container" id="uploadChart">
+         <div class="chart-bar" style="height: 25%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 35%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 28%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 42%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 38%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 52%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 45%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 68%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 55%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+         <div class="chart-bar" style="height: 75%; background: linear-gradient(180deg, #ffaa00 0%, #ff7700 100%);"></div>
+        </div>
+       </div>
+       <div class="card">
+        <div class="card-title">
+         Overall Data
+        </div>
+        <div class="stats-grid">
+         <div class="stat-box">
+          <div class="stat-label">
+           Total Downloaded
+          </div>
+          <div class="stat-value">
+           2.4 GB
+          </div>
+         </div>
+         <div class="stat-box">
+          <div class="stat-label">
+           Total Uploaded
+          </div>
+          <div class="stat-value">
+           563 MB
+          </div>
+         </div>
+         <div class="stat-box">
+          <div class="stat-label">
+           Avg Latency
+          </div>
+          <div class="stat-value">
+           38 ms
+          </div>
+         </div>
+         <div class="stat-box">
+          <div class="stat-label">
+           Connection Time
+          </div>
+          <div class="stat-value">
+           2h 34m
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- SETTINGS PANEL -->
+     <div id="settings-panel" class="panel" style="display: none;">
+      <div class="panel-header">
+       <div class="panel-title">
+        Settings
+       </div>
+       <div class="panel-subtitle">
+        Configure application preferences
+       </div>
+      </div>
+      <div class="panel-content">
+       <div class="card">
+        <div class="card-title">
+         Connection
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            Auto Connect
+           </div>
+           <div class="setting-desc">
+            Connect on startup
+           </div>
+          </div>
+          <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+         </div>
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            UDP Support
+           </div>
+           <div class="setting-desc">
+            Enable UDP relay
+           </div>
+          </div>
+          <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+         </div>
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            Mux Connection
+           </div>
+           <div class="setting-desc">
+            Multiplex connections
+           </div>
+          </div>
+          <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+         </div>
+        <div class="settings-group">
+          <div class="setting-label">
+            <div class="setting-name">
+              TUN Mode
+            </div>
+            <div class="setting-desc">
+              Enable system-wide tunnel mode
+            </div>
+          </div>
+          <div class="toggle-switch" onclick="toggleTunMode(this)"></div>
+        </div>
+        </div>
+       </div>
+       <div class="card">
+        <div class="card-title">
+         Security
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            TLS Verification
+           </div>
+           <div class="setting-desc">
+            Verify certificates
+           </div>
+          </div>
+          <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+         </div>
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            DNS over HTTPS
+           </div>
+           <div class="setting-desc">
+            Use DoH for queries
+           </div>
+          </div>
+          <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+         </div>
+        <div class="settings-group">
+          <div class="setting-label">
+            <div class="setting-name">
+              Kill Switch
+            </div>
+            <div class="setting-desc">
+              Block internet if proxy disconnects
+            </div>
+          </div>
+          <div class="toggle-switch" onclick="toggleKillSwitch(this)"></div>
+        </div>
+        </div>
+       </div>
+       <div class="card">
+        <div class="card-title">
+         Interface
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            Start Minimized
+           </div>
+           <div class="setting-desc">
+            Hide on startup
+           </div>
+          </div>
+          <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+         </div>
+         <div class="settings-group">
+          <div class="setting-label">
+           <div class="setting-name">
+            System Tray
+           </div>
+           <div class="setting-desc">
+            Minimize to tray
+           </div>
+          </div>
+          <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+         </div>
+        <div class="settings-group">
+          <div class="setting-label">
+            <div class="setting-name">
+              Auto Start with Windows
+            </div>
+            <div class="setting-desc">
+              Launch app on system startup
+            </div>
+          </div>
+          <div class="toggle-switch" onclick="toggleAutoStart(this)"></div>
+        </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- MODALS -->
+  <div class="modal" id="addServerModal">
+   <div class="modal-content">
+    <div class="modal-title">
+     Add New Server
+    </div><input class="input-field" type="text" placeholder="Server Name" id="serverName"> <input class="input-field" type="text" placeholder="Address (IP or Domain)" id="serverAddress"> <input class="input-field" type="text" placeholder="Port" id="serverPort"> <input class="input-field" type="password" placeholder="UUID" id="serverUUID">
+    <div class="button-group"><button class="btn btn-secondary" onclick="closeModal('addServerModal')">Cancel</button> <button class="btn btn-primary" onclick="addServer()">Add</button>
+    </div>
+   </div>
+  </div>
+  <div class="modal" id="settingsModal">
+   <div class="modal-content">
+    <div class="modal-title">
+     Settings
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+     <div class="settings-group">
+      <div class="setting-label">
+       <div class="setting-name">
+        Language
+       </div>
+       <div class="setting-desc">
+        UI language
+       </div>
+      </div><select class="input-field" style="width: 200px;"> <option>English</option> <option>Chinese</option> <option>Japanese</option> </select>
+     </div>
+    </div>
+    <div class="button-group"><button class="btn btn-primary" onclick="closeModal('settingsModal')">Done</button>
+    </div>
+   </div>
+  </div>
+<script>
+let isConnected = false;
+let selectedServer = null;
+let uptimeSeconds = 0;
+let uptimeInterval;
+
+// PANEL SWITCHING
+function switchPanel(panelName) {
+    const panels = document.querySelectorAll('.panel');
+    panels.forEach(p => p.style.display = 'none');
+    document.getElementById(panelName + '-panel').style.display = 'flex';
+
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => item.classList.remove('active'));
+    event.target.closest('.nav-item').classList.add('active');
+}
+
+// --------------------
+// Dynamic Server Rendering
+// --------------------
+async function loadServers() {
+    try {
+        const res = await fetch('/servers');
+        const servers = await res.json();
+        const serverList = document.getElementById('serverList');
+        serverList.innerHTML = ''; // clear existing
+
+        servers.forEach(server => {
+            const div = document.createElement('div');
+            div.className = 'server-item';
+            div.onclick = () => selectServer(div, server.id);
+
+            div.innerHTML = `
+                <div class="server-info">
+                    <div class="server-name">${server.name}</div>
+                    <div class="server-details">
+                        <span>Distance: -- km</span> <span>Load: --%</span>
+                    </div>
+                </div>
+                <div class="server-ping"><span class="ping-dot"></span> <span>-- ms</span></div>
+            `;
+
+            serverList.appendChild(div);
+        });
+
+        // Auto-select the first server if none selected
+        if (servers.length > 0 && !selectedServer) {
+            selectedServer = servers[0].id;
+            serverList.firstChild.classList.add('active');
+        }
+    } catch (err) {
+        console.error(err);
+        showNotification('Failed to load servers');
+    }
+}
+
+// --------------------
+// CONNECTION
+// --------------------
+async function toggleConnection() {
+    const btn = event.target;
+    const statusDot = document.querySelector('.status-dot');
+    const statusText = document.getElementById('statusText');
+    const currentServerEl = document.getElementById('currentServer');
+    const latency = document.getElementById('latency');
+    const header = document.querySelector('.header-status');
+    const headerDot = header.querySelector('.status-dot');
+    const headerStatus = header.querySelector('span');
+
+    try {
+        if (!isConnected) {
+            const res = await fetch(`/connect/${selectedServer}`, { method: 'POST' });
+            const data = await res.json();
+            isConnected = true;
+            btn.textContent = 'Disconnect';
+            btn.classList.remove('disconnected');
+            statusDot.classList.add('connected');
+            headerDot.classList.add('connected');
+            statusText.textContent = 'Connected';
+            statusText.classList.remove('disconnected');
+            currentServerEl.textContent = data.message.split('Connected to ')[1];
+            latency.textContent = '32 ms';
+            headerStatus.textContent = 'Connected';
+            startUptimeTimer();
+            showNotification(data.message);
+        } else {
+            const res = await fetch('/disconnect', { method: 'POST' });
+            const data = await res.json();
+            isConnected = false;
+            btn.textContent = 'Connect';
+            btn.classList.add('disconnected');
+            statusDot.classList.remove('connected');
+            headerDot.classList.remove('connected');
+            statusText.textContent = 'Disconnected';
+            statusText.classList.add('disconnected');
+            currentServerEl.textContent = 'None';
+            latency.textContent = '-- ms';
+            headerStatus.textContent = 'Disconnected';
+            stopUptimeTimer();
+            showNotification(data.message);
+        }
+    } catch (err) {
+        console.error(err);
+        showNotification('Connection failed');
+    }
+}
+
+// --------------------
+// UPTIME & SPEED
+// --------------------
+function startUptimeTimer() {
+    uptimeInterval = setInterval(async () => {
+        try {
+            const res = await fetch('/status');
+            const data = await res.json();
+            uptimeSeconds = data.uptime_seconds;
+            const hours = Math.floor(uptimeSeconds / 3600);
+            const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+            const seconds = uptimeSeconds % 60;
+            document.getElementById('uptime').textContent =
+                `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        } catch(err) {
+            console.error(err);
+        }
+    }, 1000);
+
+    simulateSpeed();
+}
+
+function stopUptimeTimer() {
+    clearInterval(uptimeInterval);
+    document.getElementById('uptime').textContent = '00:00:00';
+}
+
+function simulateSpeed() {
+    setInterval(() => {
+        const downloadSpeed = (Math.random() * 5 + 0.5).toFixed(1);
+        const uploadSpeed = (Math.random() * 2 + 0.2).toFixed(1);
+        document.getElementById('downloadSpeed').textContent = downloadSpeed + ' MB/s';
+        document.getElementById('uploadSpeed').textContent = uploadSpeed + ' MB/s';
+        const totalDown = (Math.random() * 2400 + 100).toFixed(0);
+        const totalUp = (Math.random() * 600 + 50).toFixed(0);
+        document.getElementById('totalDown').textContent = totalDown + ' MB';
+        document.getElementById('totalUp').textContent = totalUp + ' MB';
+    }, 2000);
+}
+
+// --------------------
+// SELECT SERVER
+// --------------------
+function selectServer(element, serverId) {
+    document.querySelectorAll('.server-item').forEach(item => item.classList.remove('active'));
+    element.classList.add('active');
+    selectedServer = serverId;
+    showNotification('Server switched to ' + serverId);
+}
+
+// --------------------
+// ADD SERVER
+// --------------------
+async function addServer() {
+    const serverName = document.getElementById('serverName').value;
+    const address = document.getElementById('serverAddress').value;
+    const port = parseInt(document.getElementById('serverPort').value);
+    const uuid = document.getElementById('serverUUID').value;
+
+    if (!serverName || !address || !port || !uuid) return showNotification('Fill all fields');
+
+    const serverId = serverName.toLowerCase().replace(/\s+/g, '-');
+
+    try {
+        const res = await fetch('/add_server', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: serverId, name: serverName, address, port, uuid })
+        });
+        const data = await res.json();
+        showNotification(data.message);
+        closeModal('addServerModal');
+        document.getElementById('serverName').value = '';
+        document.getElementById('serverAddress').value = '';
+        document.getElementById('serverPort').value = '';
+        document.getElementById('serverUUID').value = '';
+        loadServers(); // refresh UI
+    } catch(err) {
+        console.error(err);
+        showNotification('Failed to add server');
+    }
+}
+
+
+// RESET TOTAL
+async function resetTotalDown() {
+    const res = await fetch(`/reset_total_down/${selectedServer}`, { method: 'POST' });
+    const data = await res.json();
+    showNotification(data.message);
+    document.getElementById('totalDown').textContent = '0 MB';
+}
+
+async function resetTotalUp() {
+    const res = await fetch(`/reset_total_up/${selectedServer}`, { method: 'POST' });
+    const data = await res.json();
+    showNotification(data.message);
+    document.getElementById('totalUp').textContent = '0 MB';
+}
+
+// RESET UPTIME
+async function resetUptime() {
+    const res = await fetch(`/reset_uptime/${selectedServer}`, { method: 'POST' });
+    const data = await res.json();
+    showNotification(data.message);
+    uptimeSeconds = 0;
+    document.getElementById('uptime').textContent = '00:00:00';
+}
+
+// TUN MODE
+async function toggleTunMode(el) {
+    el.classList.toggle('active');
+
+    const enabled = el.classList.contains('active');
+
+    // TODO: call backend like /toggle_tun
+    console.log("TUN mode:", enabled);
+
+    showNotification("TUN Mode " + (enabled ? "Enabled" : "Disabled"));
+}
+
+// AUTO START WINDOWS
+async function toggleAutoStart(el) {
+    el.classList.toggle('active');
+
+    const enabled = el.classList.contains('active');
+
+    // TODO: integrate with OS startup (Electron/Windows registry)
+    console.log("Auto Start:", enabled);
+
+    showNotification("Auto Start " + (enabled ? "Enabled" : "Disabled"));
+}
+
+// IMPORT FROM CLIPBOARD
+async function importFromClipboard() {
+    try {
+        const text = await navigator.clipboard.readText();
+
+        // TODO: parse vmess/vless/shadowsocks link here
+        console.log("Clipboard content:", text);
+
+        showNotification("Imported from clipboard");
+    } catch (err) {
+        showNotification("Clipboard access denied");
+    }
+}
+
+// QR CODE SCANNER
+async function scanQRCode() {
+    // TODO: integrate camera QR scanner (html5-qrcode or backend)
+    showNotification("QR Scanner coming soon");
+}
+
+// KILL SWITCH
+async function toggleKillSwitch(el) {
+    el.classList.toggle('active');
+
+    const enabled = el.classList.contains('active');
+
+    // TODO: backend firewall / routing enforcement
+    console.log("Kill Switch:", enabled);
+
+    showNotification("Kill Switch " + (enabled ? "Enabled" : "Disabled"));
+}
+
+
+
+// --------------------
+// MODALS & NOTIFICATIONS
+// --------------------
+function showAddServer() { document.getElementById('addServerModal').classList.add('active'); }
+function showAddRule() { showNotification('Add Rule coming soon'); }
+function toggleSettings() { document.getElementById('settingsModal').classList.add('active'); }
+function showAbout() { showNotification('ProxyVault v1.0.0 - Premium Proxy Client'); }
+function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+function showNotification(message) {
+    const n = document.createElement('div');
+    n.className = 'notification';
+    n.textContent = message;
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 3000);
+}
+
+// --------------------
+// INIT
+// --------------------
+document.addEventListener('DOMContentLoaded', () => loadServers());
+document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active')); });
+
+</script>
+</html>
